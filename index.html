@@ -1,0 +1,1150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>LinkUp 英語力かんたん診断</title>
+<script>
+  // ============================================================
+  // ★ 設定はここ1か所だけ ★
+  // GAS ウェブアプリの URL（https://script.google.com/macros/s/……/exec）を "" の中に貼る。
+  // 空のままでも診断はできる（話す・会話は「保留」になり、結果の保存はされない）。
+  // ============================================================
+  window.LINKUP_GAS_URL = "https://script.google.com/macros/s/AKfycbzuHgZEgGGvD5AM5bkEPPLAV0x_CNgI1mRZa-NkXobicelhp50fr8U5m2hLvRWrPCQj/exec";
+</script>
+<style>
+:root {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --surface-2: #f0efe9;
+  --text: #1f2a37;
+  --muted: #5d6673;
+  --line: #e2e0d8;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --accent-soft: #e0f2ef;
+  --warn: #9a5b00;
+  --warn-soft: #fff4dd;
+  --danger: #b42318;
+  --c-vocab: #7aa7d9;
+  --c-grammar: #a5c4e8;
+  --c-three: #2f9e8f;
+  --c-boost: #e0786b;
+  --c-focus: #e8a24a;
+  --c-extra: #c9c6bb;
+  --c-test: #1f2a37;
+  --radius: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161c;
+    --surface: #1b2129;
+    --surface-2: #232b35;
+    --text: #e8ebef;
+    --muted: #a3acb8;
+    --line: #2f3945;
+    --accent: #3cc2b0;
+    --accent-ink: #0b1a18;
+    --accent-soft: #163b37;
+    --warn: #f3c46b;
+    --warn-soft: #3a2f17;
+    --danger: #ff8a7a;
+    --c-vocab: #5b8cc2;
+    --c-grammar: #7f9fc4;
+    --c-three: #3cc2b0;
+    --c-boost: #e98b7f;
+    --c-focus: #f0b462;
+    --c-extra: #59606b;
+    --c-test: #e8ebef;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161c; --surface: #1b2129; --surface-2: #232b35; --text: #e8ebef; --muted: #a3acb8; --line: #2f3945;
+  --accent: #3cc2b0; --accent-ink: #0b1a18; --accent-soft: #163b37; --warn: #f3c46b; --warn-soft: #3a2f17; --danger: #ff8a7a;
+  --c-vocab: #5b8cc2; --c-grammar: #7f9fc4; --c-three: #3cc2b0; --c-boost: #e98b7f; --c-focus: #f0b462; --c-extra: #59606b; --c-test: #e8ebef;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-text-size-adjust: 100%;
+}
+.wrap { max-width: 560px; margin: 0 auto; padding: 20px 16px 64px; }
+h1 { font-size: 24px; line-height: 1.4; margin: 8px 0 4px; }
+h2 { font-size: 19px; line-height: 1.5; margin: 0 0 8px; }
+h3 { font-size: 16px; margin: 0 0 6px; }
+p { margin: 0 0 12px; }
+.muted { color: var(--muted); font-size: 14px; }
+.small { font-size: 13px; }
+.brand { font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--accent); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin: 16px 0; }
+.btn {
+  display: block; width: 100%; border: 0; border-radius: 999px; padding: 15px 18px; font-size: 17px; font-weight: 700;
+  background: var(--accent); color: var(--accent-ink); cursor: pointer; font-family: inherit; margin-top: 12px;
+}
+.btn[disabled] { opacity: .45; cursor: default; }
+.btn.ghost { background: transparent; color: var(--accent); border: 2px solid var(--accent); }
+.btn.quiet { background: var(--surface-2); color: var(--text); }
+label.field { display: block; font-weight: 700; margin: 16px 0 6px; }
+input[type="text"] {
+  width: 100%; font-size: 17px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--text); font-family: inherit;
+}
+.choices { display: grid; gap: 10px; margin-top: 12px; }
+.choice {
+  text-align: left; width: 100%; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  border-radius: 12px; padding: 14px 16px; font-size: 16px; font-family: inherit; cursor: pointer; line-height: 1.5;
+}
+.choice[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+.choice[disabled] { opacity: .5; cursor: default; }
+.progress { height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 6px 0 4px; }
+.progress > div { height: 100%; background: var(--accent); transition: width .3s; }
+.steplabel { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.prompt-ja { font-size: 22px; font-weight: 700; line-height: 1.5; margin: 8px 0; }
+.note { background: var(--warn-soft); color: var(--text); border-radius: 12px; padding: 12px 14px; font-size: 14px; margin: 12px 0; }
+.note strong { color: var(--warn); }
+.timer { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 14px 0 6px; }
+.timer > div { height: 100%; background: var(--c-boost); width: 100%; }
+.rec-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--danger); margin-right: 6px; animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } .progress > div { transition: none; } }
+.center { text-align: center; }
+
+/* 結果 */
+.overall { text-align: center; padding: 28px 16px; }
+.overall .lv { font-size: 56px; font-weight: 800; line-height: 1.1; letter-spacing: .02em; color: var(--accent); }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; }
+.fbox { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 8px; text-align: center; }
+.fbox .name { font-size: 13px; color: var(--muted); }
+.fbox .lv { font-size: 26px; font-weight: 800; line-height: 1.3; }
+.fbox.held .lv { font-size: 18px; color: var(--muted); padding: 5px 0; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--surface-2); border-radius: 999px; padding: 4px; margin: 12px 0; }
+.tab { border: 0; background: transparent; padding: 10px 4px; border-radius: 999px; font-size: 15px; font-weight: 700; color: var(--muted); font-family: inherit; cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.goal { font-size: 22px; font-weight: 800; line-height: 1.4; margin: 4px 0 2px; }
+table.goals { width: 100%; border-collapse: collapse; font-size: 15px; }
+table.goals th, table.goals td { text-align: left; padding: 10px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.goals th { width: 64px; color: var(--muted); font-weight: 700; }
+.gantt { margin-top: 8px; }
+.grow { margin: 12px 0; }
+.glabel { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 700; }
+.glabel span.sub { font-weight: 400; color: var(--muted); font-size: 12px; text-align: right; }
+.gtrack { position: relative; display: grid; height: 22px; background: var(--surface-2); border-radius: 6px; margin-top: 4px; overflow: hidden; }
+.gseg { height: 100%; border-radius: 4px; font-size: 11px; line-height: 22px; color: #fff; white-space: nowrap; overflow: hidden; padding: 0 4px; font-weight: 700; }
+.gseg.projected { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.22) 0 6px, transparent 6px 12px); }
+.gseg.k-vocab { background-color: var(--c-vocab); }
+.gseg.k-grammar { background-color: var(--c-grammar); color: #1f2a37; }
+.gseg.k-three { background-color: var(--c-three); }
+.gseg.k-boost { background-color: var(--c-boost); }
+.gseg.k-focus { background-color: var(--c-focus); color: #1f2a37; }
+.gseg.k-extra { background-color: var(--c-extra); color: var(--text); }
+.gaxis { display: grid; font-size: 11px; color: var(--muted); margin-top: 6px; }
+.gaxis span { text-align: center; white-space: nowrap; }
+.gtests { display: grid; height: 22px; margin-top: 4px; }
+.gtest { background: var(--c-test); color: var(--bg); border-radius: 4px; font-size: 11px; line-height: 22px; text-align: center; font-weight: 700; }
+ul.plain { padding-left: 1.2em; margin: 6px 0 0; }
+ul.plain li { margin: 4px 0; }
+.save-status { font-size: 12px; color: var(--muted); text-align: center; margin-top: 24px; }
+details summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+.trans { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="wrap" id="app" aria-live="polite">
+  <p class="brand">LinkUp</p>
+  <h1>英語力かんたん診断</h1>
+  <p class="muted">読み込み中です…</p>
+  <noscript><p>この診断は JavaScript を使います。ブラウザの設定で有効にしてください。</p></noscript>
+</main>
+<script>
+"use strict";
+/* =====================================================================
+ * LinkUp 体験会前の英語力かんたん診断（約5分）
+ * 前半＝採点とカリキュラムの計算（画面から切り離した関数。node でも動く）
+ * 後半＝画面（ブラウザのときだけ動く）
+ * 元にしたもの（読むだけ）:
+ *   ~/dev/cactus-lab/src/lab-entrance-test-a/test-a.json（問題の一部を流用・短くしたもの・自作は「自作」と書いた）
+ *   ~/dev/cactus-lab/src/lab-new-curriculum-plan/plan.ts（カリキュラムの組み方。2026-12-09 版）
+ * ===================================================================== */
+
+/* ---------- 段 ---------- */
+const LADDER = ["Pre-A1", "A1", "A2", "A2+", "B1", "B1+", "B2", "B2+", "C1"];
+const idx = (l) => LADDER.indexOf(l);
+const FIELDS = ["vocab", "grammar", "listening", "speaking", "conversation"];
+const FIELD_LABEL = { vocab: "単語", grammar: "文法", pron: "発音", listening: "聞く", speaking: "話す", conversation: "会話" };
+const PURPOSE_LABEL = { travel: "旅行", work: "仕事", abroad: "移住・海外生活", workingHoliday: "ワーホリ" };
+/** 目的に合う分野（plan.ts の PURPOSE_FIELDS と同じ。仮。先に来るほど優先） */
+const PURPOSE_FIELDS = {
+  travel: ["conversation", "listening"],
+  work: ["speaking", "conversation"],
+  abroad: ["listening", "conversation"],
+  workingHoliday: ["conversation", "listening"],
+};
+
+/* ---------- 問題（選ぶ問題） ---------- */
+// 選択肢は正解を先頭に書き、画面で並べ替える
+const VOCAB = {
+  A1: [["りんご", "apple"], ["水", "water"], ["本", "book"], ["犬", "dog"], ["赤い", "red"], ["食べる", "eat"], ["朝", "morning"], ["友だち", "friend"]],
+  A2: [["約束する", "promise"], ["受け取る", "receive"], ["快適な", "comfortable"], ["混んでいる", "crowded"], ["空（から）の", "empty"], ["上達させる", "improve"], ["（病院などの）予約", "appointment"], ["説明する", "explain"]],
+  B1: [["配達する", "deliver"], ["（予約などを）確認する", "confirm"], ["（会議などに）出席する", "attend"], ["機器・道具", "equipment"], ["正確な", "accurate"], ["貴重な", "valuable"], ["発表する", "announce"], ["実用的な", "practical"]],
+  // B2 は自作（test-a には無い）
+  B2: [["持続可能な", "sustainable"], ["避けられない", "inevitable"], ["（問題に）取り組む", "tackle"], ["かなりの・相当な", "considerable"], ["見落とす", "overlook"], ["あいまいな", "ambiguous"]],
+};
+const GRAMMAR = {
+  A1: [
+    { q: "正しい文はどれ？", c: ["She is a teacher.", "She are a teacher.", "She am a teacher.", "She be a teacher."] },
+    { q: "正しい文はどれ？", c: ["I like cats.", "I likes cats.", "I liking cats.", "I am like cats."] },
+    { q: "正しい文はどれ？", c: ["He plays tennis on Sundays.", "He play tennis on Sundays.", "He playing tennis on Sundays.", "He plays tennis in Sundays."] },
+    { q: "「あなたは何歳ですか」", c: ["How old are you?", "How many old are you?", "What old are you?", "How old you are?"] },
+    { q: "「私は昨日東京に行きました」", c: ["I went to Tokyo yesterday.", "I go to Tokyo yesterday.", "I goed to Tokyo yesterday.", "I was go to Tokyo yesterday."] },
+  ],
+  A2: [
+    { q: "正しい文はどれ？", c: ["I have lived here for five years.", "I live here for five years.", "I have lived here since five years.", "I am lived here for five years."] },
+    { q: "「もし雨が降ったら、家にいます」", c: ["If it rains, I'll stay home.", "If it will rain, I stay home.", "If it rained, I'll stay home.", "When it will rain, I stay home."] },
+    { q: "正しい文はどれ？", c: ["You don't have to come tomorrow.", "You don't must come tomorrow.", "You haven't to come tomorrow.", "You not have to come tomorrow."] },
+    { q: "正しい文はどれ？", c: ["The museum was built in 1900.", "The museum built in 1900.", "The museum was build in 1900.", "The museum is built in 1900."] },
+    { q: "正しい文はどれ？", c: ["Could you tell me where the station is?", "Could you tell me where is the station?", "Could you tell me the station where is?", "Could you tell me where the station?"] },
+  ],
+  B1: [
+    { q: "正しい文はどれ？", c: ["If I had more time, I would travel more.", "If I have more time, I would travel more.", "If I would have more time, I travel more.", "If I had more time, I will travel more."] },
+    { q: "I'm used to getting up early. の意味", c: ["早起きには慣れている。", "以前は早起きしていた。", "早起きするつもりだ。", "早起きしなければならない。"] },
+    { q: "正しい文はどれ？", c: ["By the time we arrived, the movie had started.", "By the time we arrived, the movie has started.", "By the time we arrived, the movie starts.", "By the time we had arrived, the movie starting."] },
+    { q: "正しい文はどれ？", c: ["She suggested going to the beach.", "She suggested to go to the beach.", "She suggested me going to the beach.", "She suggested go to the beach."] },
+    { q: "You should have told me. の意味", c: ["言ってくれればよかったのに。", "私に言うべきです。", "あなたは私に言いました。", "言わなくてもよかったのに。"] },
+  ],
+  // B2 は自作
+  B2: [
+    { q: "正しい文はどれ？", c: ["Had I known, I would have called you.", "Had I know, I would have called you.", "If I knew, I would have called you.", "Had I known, I will call you."] },
+    { q: "正しい文はどれ？", c: ["Not only did she finish early, but she also helped others.", "Not only she finished early, but she also helped others.", "Not only did she finished early, but she also helped others.", "Not only she did finish early, but also she helped others."] },
+    { q: "正しい文はどれ？", c: ["The more you practice, the easier it gets.", "The more you practice, the easier does it get.", "More you practice, easier it gets.", "The more you practice, it gets the easier."] },
+    { q: "正しい文はどれ？", c: ["She denied having taken the money.", "She denied to have taken the money.", "She denied to take the money.", "She denied take the money."] },
+    { q: "正しい文はどれ？", c: ["Hardly had we arrived when it started to rain.", "Hardly we had arrived when it started to rain.", "Hardly had we arrive when it started to rain.", "Hardly did we arrived when it started to rain."] },
+  ],
+};
+// 聞く：音声1つに問い1つ。test-a の音声を短くしたもの＋自作
+const LISTENING = {
+  A1: [
+    { clip: "Hi, I'm Ken. I live in Osaka with my wife and two cats. I work at a hotel. I get up at six every day.", q: "ケンの仕事場は？", c: ["ホテル", "銀行", "駅", "学校"] },
+    { clip: "Excuse me, where is the station? Go straight and turn left at the bank. The station is next to the park.", q: "駅は何の隣にありますか？", c: ["公園", "銀行", "ホテル", "学校"] },
+    { clip: "Hello, this is Mika. I'm at the shop now. Do you want bread or rice for dinner? The bread is two dollars. Please call me.", q: "パンはいくらですか？", c: ["2ドル", "3ドル", "1ドル", "10ドル"] },
+    { clip: "My name is Tom. I'm a student. I like soccer. I play it with my friends every Saturday.", q: "トムは土曜日に何をしますか？", c: ["サッカー", "テニス", "買い物", "勉強"] },
+  ],
+  A2: [
+    { clip: "Hi Emma, it's Lisa. I'm sorry, but I can't meet you for lunch on Friday. My boss asked me to work late that day. Are you free on Saturday instead? Call me back when you get this.", q: "この伝言の目的は？", c: ["約束の日を変えたい", "レストランを予約したい", "仕事を手伝ってほしい", "駅で待ち合わせたい"] },
+    { clip: "Attention, please. The three fifteen train to Kyoto is running about twenty minutes late because of heavy rain. Passengers for Kyoto, please wait on platform four.", q: "電車が遅れている理由は？", c: ["大雨", "事故", "雪", "工事"] },
+    { clip: "Good morning, everyone. Here are some changes to today's tour. Because of the rain, we won't visit the garden. Instead, we'll go to the art museum first. Lunch will be at twelve thirty, not twelve.", q: "何についての話ですか？", c: ["ツアーの予定の変更", "美術館の歴史", "昼食のメニュー", "バスの乗り方"] },
+    { clip: "Hi, I'd like to return this jacket. I bought it yesterday, but it's too small. Do you have it in a larger size? If not, I'd like my money back.", q: "客が望んでいることは？", c: ["大きいサイズに替えるか、返金してほしい", "色を替えてほしい", "安くしてほしい", "もう1着買いたい"] },
+  ],
+  B1: [
+    { clip: "Last year I started cycling to work instead of taking the bus. For the first few weeks I was really tired, but after a month I started to enjoy it. Now I feel more awake at the office, and I save money on bus tickets.", q: "話し手の今の気持ちに近いのは？", c: ["自転車通勤に満足している", "もうやめたい", "バスに戻したい", "会社に不満がある"] },
+    { clip: "Last month I started working longer hours, and cooking every night became stressful. Now I cook a big meal on Sunday and keep it in the fridge for the week. It saves time, but by Thursday I'm a bit tired of eating the same thing.", q: "話の中心は？", c: ["忙しくなって料理のしかたを変えた", "外食はむだだ", "日曜日の過ごし方", "冷蔵庫の選び方"] },
+    { clip: "Thanks for calling City Dental. Our office is closed for the holidays until January fourth. If you need to change an appointment, please leave your name and number after the tone. For emergencies, please call the hospital on Green Street.", q: "急ぎのときはどうすればよいですか？", c: ["グリーン通りの病院に電話する", "伝言を残す", "1月4日に来る", "メールを送る"] },
+  ],
+  B2: [
+    { clip: "Many companies that switched to remote work are now asking employees to come back to the office. However, a recent survey found that nearly sixty percent of office workers would consider changing jobs if they were required to return full time. As a result, more firms are choosing a hybrid model.", q: "調査の結果が示していることは？", c: ["全面出社にすると人が辞めるおそれがある", "多くの人が出社を望んでいる", "在宅勤務は生産性が低い", "通勤の不満はほとんど無い"] },
+    { clip: "Our city has decided to close the main shopping street to cars on weekends. Shop owners were worried at first, but a three-month trial last year showed the opposite. Sales went up by about fifteen percent. Residents nearby, however, have complained about noise in the evenings.", q: "主な話題は？", c: ["週末に車を止める計画とその影響", "新しい店の開店", "バス路線の変更", "店の値上げ"] },
+    { clip: "I was skeptical about the new scheduling software at first. It seemed like yet another tool we'd have to learn. But it has actually cut the time we spend arranging meetings by about half, mainly because people can see each other's availability without sending endless emails.", q: "話し手の評価は？", c: ["最初は疑っていたが、今は役に立つと感じている", "最初から気に入っていた", "使いにくいのでやめたい", "メールの方がよいと思っている"] },
+  ],
+  C1: [
+    { clip: "A lot of people assume that multitasking makes them more productive, but the research suggests otherwise. What we call multitasking is usually rapid switching between tasks, and each switch carries a small cost. Interestingly, the people who rate themselves as the best multitaskers often perform worst in experiments.", q: "自分は同時作業が得意だと考える人は？", c: ["実験では成績が悪いことが多い", "実験でも成績がよい", "作業の切り替えが少ない", "自分の力を低く見ている"] },
+    { clip: "It's often said that the best way to learn a language is to move abroad. I'd argue that this is only half true. Opportunity is not the same as progress. Plenty of people spend years overseas and never get beyond survival phrases. What actually makes the difference is how deliberately you practice.", q: "話し手の主張は？", c: ["上達を決めるのは場所より意識的な練習", "海外に住むのが一番の近道", "海外生活は役に立たない", "決まった言い回しを覚えるのが大事"] },
+    { clip: "The proposal isn't without merit, but I'd be wary of rolling it out company-wide before we've seen how it performs in a single department. If the pilot goes well, scaling up will be far easier to justify.", q: "話し手の考えに近いのは？", c: ["まず一部の部署で試してから広げるべき", "すぐに全社で始めるべき", "提案には価値がない", "提案した人を替えるべき"] },
+  ],
+};
+
+/* ---------- 問題（話す・会話。自作） ---------- */
+// 話す：日本語の文を見て英語で言う。d＝その文の段（届けば d、速く正確なら d+1）
+const SPEAKING = [
+  { d: 1, ja: "私は毎朝コーヒーを飲みます。", models: ["I drink coffee every morning.", "I have coffee every morning.", "Every morning I drink coffee."] },
+  { d: 3, ja: "先週末、友だちと映画を見に行きました。", models: ["I went to see a movie with my friends last weekend.", "Last weekend I went to the movies with my friend.", "I watched a movie with my friends last weekend.", "I went to a movie with my friend last weekend."] },
+  { d: 5, ja: "もっと早く知っていたら、別の電車に乗ったのに。", models: ["If I had known earlier, I would have taken a different train.", "If I had known sooner, I would have taken another train.", "If I'd known earlier, I'd have taken a different train.", "Had I known earlier, I would have taken another train."] },
+];
+const SPEAK_SEC = 10;
+// 会話：英語の質問を聞いて答える
+const CONVERSATION = [
+  {
+    say: "What do you usually do on weekends?",
+    keywords: ["weekend", "saturday", "sunday", "usually", "often", "sometimes", "always", "go", "play", "watch", "read", "sleep", "stay", "meet", "shop", "shopping", "cook", "clean", "relax", "walk", "run", "work", "study", "friend", "family", "movie", "home", "game", "drive", "eat", "drink", "listen", "music", "park", "gym", "cafe", "travel", "visit", "spend", "nothing"],
+  },
+  {
+    say: "If you could live in any country, where would you live, and why?",
+    keywords: ["live", "move", "country", "would", "japan", "america", "usa", "us", "canada", "australia", "england", "uk", "britain", "london", "france", "paris", "italy", "spain", "germany", "korea", "china", "taiwan", "thailand", "singapore", "zealand", "hawaii", "philippines", "vietnam", "india", "mexico", "brazil", "sweden", "norway", "finland", "denmark", "netherlands", "switzerland", "ireland", "scotland", "portugal", "greece", "malaysia", "indonesia", "dubai", "europe", "asia", "abroad", "overseas", "here"],
+    reasonWords: ["because", "since", "so", "reason", "as", "love", "like", "want"],
+  },
+];
+const CONV_SEC = 15;
+
+/* =====================================================================
+ * 採点：選ぶ問題の適応式
+ * 位置 pos（段の番号 0〜8）を A2（2）から始め、正解なら上へ・間違いなら下へ動かす。
+ * 動かす幅は単語・文法は1問目だけ2段・あとは1段、聞くは3問目まで2段・最後は1段。
+ * 最後の位置がその分野の段。ただし正解した問題の段で測れる上限を超えない（A2 の問題までしか正解していなければ A2+ まで）。
+ * 出す問題の段は位置で決める（0〜1＝A1、2〜3＝A2、4〜5＝B1、6〜7＝B2、8＝C1）。
+ * 単語・文法は B2 の問題まで（上限 B2+）、聞くは C1 の問題まで（上限 C1）。
+ * ===================================================================== */
+const ADAPT = {
+  vocab: { n: 5, steps: [2, 1, 1, 1, 1], maxPos: 7, tiers: ["A1", "A2", "B1", "B2"] },
+  grammar: { n: 5, steps: [2, 1, 1, 1, 1], maxPos: 7, tiers: ["A1", "A2", "B1", "B2"] },
+  // 聞くは4問で C1 の問題まで届くように、3問目までは2段ずつ動かす
+  listening: { n: 4, steps: [2, 2, 2, 1], maxPos: 8, tiers: ["A1", "A2", "B1", "B2", "C1"] },
+};
+function tierFor(field, pos) {
+  const t = pos <= 1 ? "A1" : pos <= 3 ? "A2" : pos <= 5 ? "B1" : pos <= 7 ? "B2" : "C1";
+  const ts = ADAPT[field].tiers;
+  return ts.includes(t) ? t : ts[ts.length - 1];
+}
+function adaptStart(field) {
+  return { field, pos: 2, asked: [] };
+}
+/** 次に出す問題の段。終わっていれば null */
+function adaptNextTier(st) {
+  return st.asked.length >= ADAPT[st.field].n ? null : tierFor(st.field, st.pos);
+}
+function adaptAnswer(st, correct) {
+  const cfg = ADAPT[st.field];
+  const step = cfg.steps[st.asked.length] ?? 1;
+  const asked = st.asked.concat([{ pos: st.pos, tier: tierFor(st.field, st.pos), correct: !!correct }]);
+  const pos = Math.max(0, Math.min(cfg.maxPos, st.pos + (correct ? step : -step)));
+  return { field: st.field, pos, asked };
+}
+/** その段の問題で測れる上限（A2 の問題に正解しても、B1 の問題に正解するまでは A2+ まで） */
+const TIER_TOP = { A1: 1, A2: 3, B1: 5, B2: 7, C1: 8 };
+function adaptLevel(st) {
+  const right = st.asked.filter((a) => a.correct);
+  if (!right.length) return "Pre-A1";
+  const cap = Math.max(...right.map((a) => TIER_TOP[a.tier]));
+  return LADDER[Math.min(st.pos, cap)];
+}
+
+/* =====================================================================
+ * 採点：話す・会話（文字起こしから）
+ * ===================================================================== */
+const CONTRACTIONS = {
+  "i'm": "i am", "i've": "i have", "i'd": "i would", "i'll": "i will", "you're": "you are", "we're": "we are", "they're": "they are",
+  "it's": "it is", "that's": "that is", "there's": "there is", "he's": "he is", "she's": "she is", "what's": "what is", "let's": "let us",
+  "can't": "can not", "cannot": "can not", "won't": "will not", "don't": "do not", "doesn't": "does not", "didn't": "did not",
+  "isn't": "is not", "aren't": "are not", "wasn't": "was not", "weren't": "were not", "haven't": "have not", "hasn't": "has not",
+  "hadn't": "had not", "wouldn't": "would not", "couldn't": "could not", "shouldn't": "should not", "gonna": "going to", "wanna": "want to",
+};
+const NUM_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const FILLERS = new Set(["um", "uh", "er", "ah", "hmm", "mm", "erm", "eh"]);
+function stem(w) {
+  return w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w;
+}
+/** 英文を語に分ける（小文字・記号を外す・短縮形を広げる・語尾の s を外す） */
+function normalizeWords(text) {
+  const raw = String(text || "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9' ]+/g, " ");
+  const out = [];
+  for (let w of raw.split(/\s+/)) {
+    if (!w) continue;
+    w = w.replace(/^'+|'+$/g, "");
+    if (!w) continue;
+    let parts;
+    if (CONTRACTIONS[w]) parts = CONTRACTIONS[w].split(" ");
+    else if (w.endsWith("n't")) parts = [w.slice(0, -3), "not"];
+    else if (w.endsWith("'re")) parts = [w.slice(0, -3), "are"];
+    else if (w.endsWith("'ll")) parts = [w.slice(0, -3), "will"];
+    else if (w.endsWith("'ve")) parts = [w.slice(0, -3), "have"];
+    else if (w.endsWith("'d")) parts = [w.slice(0, -2), "would"];
+    else if (w.endsWith("'s")) parts = [w.slice(0, -2)];
+    else parts = [w.replace(/'/g, "")];
+    for (let p of parts) {
+      if (!p) continue;
+      if (/^\d+$/.test(p) && Number(p) < NUM_WORDS.length) p = NUM_WORDS[Number(p)];
+      if (FILLERS.has(p)) continue;
+      out.push(stem(p));
+    }
+  }
+  return out;
+}
+/** 見本の答えとの語の重なり（0〜1）。見本の語をどれだけ言えたか 8割＋言った語のうち見本に合う割合 2割。見本が複数なら一番よいもの */
+function overlapScore(answer, models) {
+  const a = normalizeWords(answer);
+  let best = 0;
+  for (const m of models) {
+    const mt = normalizeWords(m);
+    if (mt.length === 0) continue;
+    const pool = {};
+    for (const w of a) pool[w] = (pool[w] || 0) + 1;
+    let hit = 0;
+    for (const w of mt) if (pool[w] > 0) { pool[w]--; hit++; }
+    const recall = hit / mt.length;
+    const precision = a.length ? hit / a.length : 0;
+    best = Math.max(best, 0.8 * recall + 0.2 * precision);
+  }
+  return Math.round(best * 100) / 100;
+}
+/** 話し始めまでの秒数。文字起こしの開始位置（Azure の Offset）を優先、無ければ端末で測った音の出始め */
+function latencyOf(rec) {
+  if (rec && typeof rec.offsetSec === "number") return rec.offsetSec;
+  if (rec && typeof rec.onsetSec === "number") return rec.onsetSec;
+  return null;
+}
+/**
+ * 話す1問の採点。rec＝{ ok, text, offsetSec, onsetSec }。文字にできなかった（ok でない）ときは null（保留）
+ * 点 s＝語の重なり × 話し始めの遅れの割引（5秒まで割引なし・7秒まで 0.85・それより遅いと 0.7）
+ * 届いた＝s が 0.6 以上。速く正確＝s が 0.85 以上で 3秒以内に話し始めた
+ */
+function scoreSpeakItem(item, rec) {
+  if (!rec || !rec.ok) return null;
+  const lat = latencyOf(rec);
+  const words = normalizeWords(rec.text).length;
+  const ov = words ? overlapScore(rec.text, item.models) : 0;
+  const factor = lat === null || lat <= 5 ? 1 : lat <= 7 ? 0.85 : 0.7;
+  const s = Math.round(ov * factor * 100) / 100;
+  const passed = s >= 0.6;
+  const strong = s >= 0.85 && lat !== null && lat <= 3;
+  return { d: item.d, overlap: ov, latency: lat, words, s, passed, strong, level: passed ? Math.min(8, item.d + (strong ? 1 : 0)) : -1 };
+}
+/** 話すの段。1問でも文字にできなければ保留（null）。届いた問いのうち一番高い段。どれも届かなければ Pre-A1 */
+function speakingLevel(scored) {
+  if (!scored.length || scored.some((x) => x === null)) return null;
+  const best = Math.max(...scored.map((x) => x.level));
+  return LADDER[Math.max(0, best)];
+}
+function keywordHits(text, keywords) {
+  const w = new Set(normalizeWords(text));
+  return keywords.filter((k) => w.has(stem(k))).length;
+}
+/**
+ * 会話1問の採点。合っている＝質問のキーワードが1つ以上・2語以上
+ * 1問目（週末の過ごし方・A2 の質問）: 合っていれば A1。5語以上で5秒以内に答え始めたら A2。10語以上で3秒以内なら A2+
+ * 2問目（住みたい国と理由・B1 の質問）: 合っていれば A2+。理由があるか8語以上で B1。理由つき10語以上・4秒以内で B1+。理由つき18語以上・3秒以内で B2
+ */
+function scoreConvItem(i, rec) {
+  if (!rec || !rec.ok) return null;
+  const q = CONVERSATION[i];
+  const lat = latencyOf(rec);
+  const words = normalizeWords(rec.text).length;
+  const rel = words >= 2 && keywordHits(rec.text, q.keywords) >= 1;
+  const reason = !!q.reasonWords && keywordHits(rec.text, q.reasonWords) >= 1;
+  const fast = (sec) => lat === null || lat <= sec;
+  let level = -1;
+  if (i === 0) {
+    if (rel) level = words >= 10 && fast(3) ? 3 : words >= 5 && fast(5) ? 2 : 1;
+  } else if (rel) {
+    if (reason && words >= 18 && fast(3)) level = 6;
+    else if (reason && words >= 10 && fast(4)) level = 5;
+    else if (reason || words >= 8) level = 4;
+    else level = 3;
+  }
+  return { relevant: rel, reason, words, latency: lat, level };
+}
+function conversationLevel(scored) {
+  if (!scored.length || scored.some((x) => x === null)) return null;
+  return LADDER[Math.max(0, ...scored.map((x) => x.level))];
+}
+/** 総合＝測れた分野の平均（四捨五入）。保留の分野は入れない */
+function overallOf(levels) {
+  const ls = FIELDS.map((f) => levels[f]).filter((l) => l);
+  if (!ls.length) return null;
+  return LADDER[Math.round(ls.reduce((a, l) => a + idx(l), 0) / ls.length)];
+}
+
+/* =====================================================================
+ * カリキュラム（plan.ts 2026-12-09 版と同じ決まりを、表示に要る分だけ移したもの）
+ * ===================================================================== */
+const PLAN_WEEKS = { 3: 11, 6: 23, 9: 35 };
+const MID_TESTS = [11, 23];
+/** 総合で次の段まで、1日2時間でかかる月数。B2 は9か月 */
+const MONTHS_TO_NEXT = { "Pre-A1": 5, A1: 3, A2: 3, "A2+": 4, B1: 6, "B1+": 6, B2: 9, "B2+": 12 };
+/** 総合で次の段まで、真ん中の人の必要時間。B2 は540時間 */
+const HOURS_TO_NEXT = { "Pre-A1": 290, A1: 190, A2: 190, "A2+": 220, B1: 370, "B1+": 370, B2: 540, "B2+": 730 };
+const BOOST_HOURS_PER_WEEK = 7;
+const WEEKS_PER_MONTH = 11 / 3;
+/** 標準の伸び幅の表（入会時の総合の段×プラン。1日2時間）。数字＝総合で何段、"field"＝分野1つで1段 */
+const STANDARD_GROWTH = {
+  "Pre-A1": { 3: "field", 6: 1, 9: 2 },
+  A1: { 3: 1, 6: 1, 9: 2 },
+  A2: { 3: 1, 6: 1, 9: 2 },
+  "A2+": { 3: "field", 6: 1, 9: 1 },
+  B1: { 3: "field", 6: 1, 9: 1 },
+  "B1+": { 3: "field", 6: 1, 9: 1 },
+  B2: { 3: "field", 6: "field", 9: 1 },
+  "B2+": { 3: "field", 6: "field", 9: "field" },
+};
+const SKILLS = ["listening", "speaking", "conversation"];
+
+function naturalLevelAt(start, week) {
+  let l = start;
+  let acc = 0;
+  while (idx(l) < LADDER.length - 1) {
+    const need = (MONTHS_TO_NEXT[l] ?? Infinity) * WEEKS_PER_MONTH;
+    if (acc + need > week) break;
+    acc += need;
+    l = LADDER[idx(l) + 1];
+  }
+  return l;
+}
+function materialLevel(l) {
+  const m = { "Pre-A1": "A1", A1: "A2", A2: "A2", "A2+": "B1", B1: "B1", "B1+": "B2", B2: "B2", "B2+": "C1", C1: "C1" };
+  return m[l];
+}
+function vocabPlan(l) {
+  if (!l) return null;
+  if (l === "Pre-A1" || l === "A1") return { book: "1冊目 800語", weeks: 8 };
+  if (l === "A2") return { book: "1冊目の A2 の語（約450語）", weeks: 5 };
+  if (l === "A2+" || l === "B1") return { book: "2冊目 600語", weeks: 6 };
+  return null;
+}
+function grammarPlan(l) {
+  if (!l) return null;
+  if (l === "Pre-A1" || l === "A1") return { course: "Basic（38講座）", weeks: 11 };
+  if (l === "A2" || l === "A2+" || l === "B1") return { course: "Advanced（33講座）", weeks: 10 };
+  return null;
+}
+function fieldHours(from, steps) {
+  let h = 0;
+  for (let s = 0; s < steps; s++) h += (HOURS_TO_NEXT[LADDER[idx(from) + s]] ?? 0) / 6;
+  return h;
+}
+/** 目的に合う分野のうち一番低い分野（同じなら目的に合う順で先の方） */
+function lowestPurposeField(levels, purpose) {
+  const fits = PURPOSE_FIELDS[purpose].filter((f) => levels[f] && levels[f] !== "C1");
+  return fits.reduce((a, f) => (a === undefined || idx(levels[f]) < idx(levels[a]) ? f : a), undefined);
+}
+/** 目標（標準の伸び幅の表から）。分野1つで1段は、目的に合う分野のうち低い方（苦手な分野が目的に合えばそれ。plan.ts と同じ） */
+function decideGoal(overall, levels, months, purpose, weakFields) {
+  if (!overall || overall === "C1") return null;
+  const g = STANDARD_GROWTH[overall] && STANDARD_GROWTH[overall][months];
+  if (!g) return null;
+  if (g !== "field") return { kind: "overall", from: overall, to: LADDER[Math.min(idx(overall) + g, LADDER.length - 1)], steps: g };
+  const fits = PURPOSE_FIELDS[purpose].filter((f) => levels[f] && levels[f] !== "C1");
+  let field = fits.find((f) => weakFields.includes(f)) ?? lowestPurposeField(levels, purpose);
+  if (!field) {
+    // 目的に合う分野が両方とも保留のとき：測れた分野のうち一番低いもの（簡易診断だけの決まり）
+    const measured = FIELDS.filter((f) => levels[f] && levels[f] !== "C1");
+    field = measured.reduce((a, f) => (a === undefined || idx(levels[f]) < idx(levels[a]) ? f : a), undefined);
+  }
+  if (!field) return null;
+  return { kind: "field", field, from: levels[field], to: LADDER[idx(levels[field]) + 1] };
+}
+function goalText(goal) {
+  if (!goal) return "今の力を保ちながら、本テストのあとに目標を相談します";
+  if (goal.kind === "overall") return `総合 ${goal.from} → ${goal.to}`;
+  return `${FIELD_LABEL[goal.field]} ${goal.from} → ${goal.to}`;
+}
+function goalNote(goal) {
+  if (!goal) return "";
+  if (goal.kind === "overall") return goal.steps === 2 ? "総合で2段上" : "総合で1段上";
+  return "分野1つを1段上";
+}
+
+/**
+ * 1つのプランの形。levels＝{vocab, grammar, listening, speaking, conversation}（保留は null）
+ * 返すもの：目標・週数・テストの週・帯（rows）・説明（lines）
+ */
+function buildPlan(levels, months, purpose) {
+  const totalWeeks = PLAN_WEEKS[months];
+  const testWeeks = MID_TESTS.filter((w) => w < totalWeeks).concat([totalWeeks]);
+  const overall = overallOf(levels);
+  const skills = SKILLS.filter((f) => levels[f]);
+  const top = skills.reduce((a, f) => (a === null || idx(levels[f]) > idx(levels[a]) ? f : a), null);
+  const weakFields = top ? skills.filter((f) => idx(levels[f]) < idx(levels[top])) : [];
+  const goal = decideGoal(overall, levels, months, purpose, weakFields);
+  const vocab = vocabPlan(levels.vocab);
+  const grammar = grammarPlan(levels.grammar);
+  const step2StartWeek = (vocab ? vocab.weeks : 0) + 1;
+  // 苦手が無い人は、目的に合う分野のうち低い方を「重点」にして同じ時間をかける（plan.ts 12/9）
+  const focusField = weakFields.length === 0 ? (goal && goal.kind === "field" && SKILLS.includes(goal.field) ? goal.field : lowestPurposeField(levels, purpose)) : undefined;
+  const boostFields = focusField ? [focusField] : weakFields;
+  const boostStartWeek = boostFields.length === 0 ? null : step2StartWeek;
+  const threeSkillsStartWeek = vocab && !grammar ? 1 : step2StartWeek;
+  const perWeek = BOOST_HOURS_PER_WEEK / Math.max(1, boostFields.length);
+
+  const boosts = boostFields.map((f) => {
+    const isFocus = f === focusField;
+    const level = levels[f];
+    const topLevel = isFocus ? level : levels[top];
+    const gap = idx(topLevel) - idx(level);
+    const weeksPerStep = Math.ceil(fieldHours(level, 1) / perWeek);
+    const weeksToCatchUp = Math.ceil(fieldHours(level, gap) / perWeek);
+    const start = boostStartWeek ?? 1;
+    const oneStep = goal && goal.kind === "field" && goal.field === f;
+    const targetWeek = start + (oneStep ? weeksPerStep : weeksToCatchUp) - 1;
+    return {
+      field: f,
+      level,
+      topLevel,
+      reason: isFocus ? "purpose" : "weak",
+      checkTestWeek: isFocus ? null : testWeeks.find((w) => w >= targetWeek) ?? null,
+      minutesPerDay: Math.round(60 / boostFields.length),
+    };
+  });
+
+  // 3技能レッスンの期ごとのレベル（見込み）。苦手な分野は、苦手ブーストが外れる見込みのテストの週で一番高い分野の見込みに追いつく
+  const periodStarts = [1].concat(testWeeks.filter((w) => w < totalWeeks).map((w) => w + 1));
+  const levelAtTest = (f, testWeek) => {
+    const natural = naturalLevelAt(levels[f], testWeek);
+    const b = boosts.find((x) => x.field === f && x.reason === "weak");
+    if (b && b.checkTestWeek !== null && testWeek >= b.checkTestWeek) {
+      const topNow = naturalLevelAt(b.topLevel, testWeek);
+      return idx(topNow) > idx(natural) ? topNow : natural;
+    }
+    return natural;
+  };
+  const periods = skills.length
+    ? periodStarts.map((from, i) => {
+        const to = (periodStarts[i + 1] ?? totalWeeks + 1) - 1;
+        const at = from === 1 ? 1 : from - 1;
+        const low = skills.map((f) => levelAtTest(f, at)).reduce((a, l) => (idx(l) < idx(a) ? l : a));
+        return { from, to, level: materialLevel(low), projected: from > 1 };
+      })
+    : [];
+
+  // 帯
+  const rows = [];
+  if (vocab) rows.push({ label: "単語", sub: vocab.book, segs: [{ from: 1, to: vocab.weeks, kind: "vocab", text: "" }] });
+  if (grammar) rows.push({ label: "文法", sub: grammar.course, segs: [{ from: 1, to: Math.min(grammar.weeks, totalWeeks), kind: "grammar", text: "" }] });
+  if (periods.length) {
+    const segs = periods
+      .filter((p) => p.to >= threeSkillsStartWeek)
+      .map((p) => ({ from: Math.max(p.from, threeSkillsStartWeek), to: p.to, kind: "three", text: p.level + (p.projected ? "（見込み）" : ""), projected: p.projected }));
+    rows.push({ label: "3技能レッスン", sub: "1日1本", segs });
+  }
+  for (const b of boosts) {
+    const end = b.checkTestWeek ?? totalWeeks;
+    const name = b.reason === "purpose" ? `重点：${FIELD_LABEL[b.field]}` : `苦手ブースト：${FIELD_LABEL[b.field]}`;
+    const sub = `1日${b.minutesPerDay === 60 ? "1時間" : b.minutesPerDay + "分"}` + (b.reason === "purpose" ? "・目的に合う分野" : "");
+    rows.push({ label: name, sub, segs: [{ from: boostStartWeek, to: end, kind: b.reason === "purpose" ? "focus" : "boost", text: "" }] });
+  }
+  let extraFrom = Infinity;
+  if (boosts.length === 0) extraFrom = step2StartWeek;
+  else if (boosts.every((b) => b.checkTestWeek !== null)) extraFrom = Math.max(step2StartWeek, Math.max(...boosts.map((b) => b.checkTestWeek)) + 1);
+  if (extraFrom <= totalWeeks) rows.push({ label: "追加の教材", sub: "コーチと決めます", segs: [{ from: extraFrom, to: totalWeeks, kind: "extra", text: "" }] });
+
+  // 説明
+  const lines = [];
+  if (vocab || grammar) {
+    lines.push(vocab
+      ? `STEP1（Week 1〜${vocab.weeks}）：単語${grammar ? "と文法" : ""}を固めます${grammar ? "。文法は Week " + Math.min(grammar.weeks, totalWeeks) + " まで並行" : ""}`
+      : `単語は不要。文法（Week 1〜${Math.min(grammar.weeks, totalWeeks)}）と並行して3技能レッスンから始めます`);
+  } else {
+    lines.push("単語・文法は不要。Week 1 から3技能レッスンです");
+  }
+  if (vocab && !grammar) lines.push("単語の空き時間に、Week 1 から3技能レッスンを1日1本入れます");
+  if (step2StartWeek <= totalWeeks) lines.push(`STEP2（Week ${step2StartWeek}〜）：3技能レッスンを1日1本`);
+  for (const b of boosts) {
+    if (b.reason === "purpose") lines.push(`苦手な分野が無いので、目的に合う「${FIELD_LABEL[b.field]}」を重点にします（1日1時間）`);
+    else lines.push(`苦手ブースト「${FIELD_LABEL[b.field]}」：Week ${boostStartWeek}〜${b.checkTestWeek ?? totalWeeks}（1日${b.minutesPerDay === 60 ? "1時間" : b.minutesPerDay + "分"}）${b.checkTestWeek ? `。Week ${b.checkTestWeek} のテストで追いつく見込み` : ""}`);
+  }
+  lines.push(`テスト：Week ${testWeeks.join("・")}。結果で教材と苦手ブーストを見直します`);
+
+  return { months, totalWeeks, testWeeks, overall, goal, goalText: goalText(goal), goalNote: goalNote(goal), rows, lines, weakFields, step2StartWeek, boosts, periods };
+}
+
+/** 診断の結果をまとめる（画面でもテストでも使う） */
+function summarize(levels, purpose) {
+  const overall = overallOf(levels);
+  const held = FIELDS.filter((f) => !levels[f]);
+  const plans = { 3: buildPlan(levels, 3, purpose), 6: buildPlan(levels, 6, purpose), 9: buildPlan(levels, 9, purpose) };
+  return { levels, overall, held, plans };
+}
+
+/* node から読むとき（テスト用） */
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    LADDER, FIELDS, ADAPT, VOCAB, GRAMMAR, LISTENING, SPEAKING, CONVERSATION, tierFor, adaptStart, adaptNextTier, adaptAnswer, adaptLevel,
+    normalizeWords, overlapScore, scoreSpeakItem, speakingLevel, scoreConvItem, conversationLevel, overallOf,
+    naturalLevelAt, decideGoal, buildPlan, summarize, goalText,
+  };
+}
+
+/* =====================================================================
+ * ここから画面（ブラウザのときだけ）
+ * ===================================================================== */
+if (typeof document !== "undefined") (function () {
+  const GAS_URL = (window.LINKUP_GAS_URL || "").trim();
+  const app = document.getElementById("app");
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  const S = {
+    name: "", purpose: "",
+    adapt: {}, used: { vocab: {}, grammar: {}, listening: {} },
+    micOk: null,
+    rec: { speaking: [], conversation: [] }, // { ok, text, offsetSec, onsetSec, promise }
+    startedAt: null,
+    planTab: 6,
+    result: null,
+  };
+
+  /* ---------- 読み上げ ---------- */
+  // Mac の冗談声（Albert など）や機械的な声は避け、自然な声を優先する
+  const BAD_VOICE = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|deranged|hysterical|fred|junior|ralph|kathy|princess|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/i;
+  const GOOD_VOICE = ["Samantha", "Google US English", "Microsoft Aria", "Microsoft Jenny", "Ava", "Allison", "Alex", "Susan", "Karen", "Daniel", "Moira", "Google UK English Female"];
+  let voice = null;
+  function pickVoice() {
+    if (!("speechSynthesis" in window)) return null;
+    const vs = speechSynthesis.getVoices().filter((v) => /^en[-_]/i.test(v.lang) && !BAD_VOICE.test(v.name));
+    if (!vs.length) return null;
+    for (const g of GOOD_VOICE) { const v = vs.find((x) => x.name.includes(g)); if (v) return v; }
+    return vs.find((v) => /en[-_]US/i.test(v.lang) && v.localService) || vs.find((v) => /en[-_]US/i.test(v.lang)) || vs[0];
+  }
+  if ("speechSynthesis" in window) {
+    voice = pickVoice();
+    speechSynthesis.onvoiceschanged = () => { voice = pickVoice(); };
+  }
+  function speak(text, rate) {
+    return new Promise((resolve) => {
+      if (!("speechSynthesis" in window)) return resolve(false);
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      if (!voice) voice = pickVoice();
+      if (voice) u.voice = voice;
+      u.lang = (voice && voice.lang) || "en-US";
+      u.rate = rate || 0.95;
+      let done = false;
+      const finish = (ok) => { if (!done) { done = true; resolve(ok); } };
+      u.onend = () => finish(true);
+      u.onerror = () => finish(false);
+      // Safari で終わりの合図が来ないことがあるので、長さから見積もった時間で打ち切る
+      setTimeout(() => finish(true), 1500 + text.split(/\s+/).length * 520 / (u.rate || 1));
+      speechSynthesis.speak(u);
+    });
+  }
+
+  /* ---------- 録音（16kHz・モノラルの WAV を端末で作る。iPhone の録音形式に左右されない） ---------- */
+  const Rec = {
+    ctx: null,
+    async ensureCtx() {
+      if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; this.ctx = new AC(); }
+      if (this.ctx.state === "suspended") await this.ctx.resume();
+    },
+    async start() {
+      await this.ensureCtx();
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
+      const ctx = this.ctx;
+      const src = ctx.createMediaStreamSource(stream);
+      const proc = ctx.createScriptProcessor(4096, 1, 1);
+      const mute = ctx.createGain();
+      mute.gain.value = 0;
+      this.stream = stream; this.src = src; this.proc = proc; this.mute = mute;
+      this.chunks = []; this.samples = 0; this.onset = null; this.sr = ctx.sampleRate;
+      proc.onaudioprocess = (e) => {
+        const d = e.inputBuffer.getChannelData(0);
+        this.chunks.push(new Float32Array(d));
+        if (this.onset === null) {
+          let sum = 0;
+          for (let i = 0; i < d.length; i++) sum += d[i] * d[i];
+          const rms = Math.sqrt(sum / d.length);
+          const t = this.samples / this.sr;
+          if (rms > 0.03 && t > 0.15) this.onset = t;
+        }
+        this.samples += d.length;
+      };
+      src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
+    },
+    stop() {
+      try { this.src.disconnect(); this.proc.disconnect(); this.mute.disconnect(); } catch (e) { /* 何もしない */ }
+      if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
+      const all = new Float32Array(this.samples);
+      let o = 0;
+      for (const c of this.chunks) { all.set(c, o); o += c.length; }
+      const pcm = downsample(all, this.sr, 16000);
+      return { wavBase64: toBase64(encodeWav(pcm, 16000)), onsetSec: this.onset, durationSec: this.samples / this.sr };
+    },
+  };
+  function downsample(buf, from, to) {
+    if (from === to) return buf;
+    const ratio = from / to;
+    const len = Math.floor(buf.length / ratio);
+    const out = new Float32Array(len);
+    for (let i = 0; i < len; i++) {
+      const s = Math.floor(i * ratio), e = Math.min(buf.length, Math.floor((i + 1) * ratio));
+      let sum = 0;
+      for (let j = s; j < e; j++) sum += buf[j];
+      out[i] = e > s ? sum / (e - s) : 0;
+    }
+    return out;
+  }
+  function encodeWav(pcm, rate) {
+    const buf = new ArrayBuffer(44 + pcm.length * 2);
+    const v = new DataView(buf);
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, "RIFF"); v.setUint32(4, 36 + pcm.length * 2, true); w(8, "WAVE"); w(12, "fmt ");
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true);
+    v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, pcm.length * 2, true);
+    for (let i = 0; i < pcm.length; i++) { const s = Math.max(-1, Math.min(1, pcm[i])); v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
+    return buf;
+  }
+  function toBase64(buf) {
+    const bytes = new Uint8Array(buf);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+
+  /* ---------- GAS への送信（text/plain で送り、事前の確認通信を起こさない） ---------- */
+  async function callGas(payload, timeoutMs) {
+    if (!GAS_URL) throw new Error("no-url");
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = setTimeout(() => ctl && ctl.abort(), timeoutMs || 30000);
+    try {
+      const res = await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined, redirect: "follow" });
+      const data = await res.json();
+      return data;
+    } finally { clearTimeout(timer); }
+  }
+  function transcribe(audio, key) {
+    return callGas({ action: "transcribe", key, mime: "audio/wav", audio: audio.wavBase64 }, 40000)
+      .then((r) => (r && r.ok ? { ok: true, text: r.text || "", offsetSec: typeof r.offsetSec === "number" ? r.offsetSec : null, onsetSec: audio.onsetSec, status: r.status } : { ok: false, error: (r && r.error) || "error" }))
+      .catch((e) => ({ ok: false, error: String(e && e.message || e) }));
+  }
+
+  /* ---------- 画面の部品 ---------- */
+  const STAGES = [
+    { key: "vocab", label: "単語" }, { key: "grammar", label: "文法" }, { key: "listening", label: "聞く" },
+    { key: "speaking", label: "話す" }, { key: "conversation", label: "会話" },
+  ];
+  function header(stageKey, qi, qn) {
+    const si = STAGES.findIndex((s) => s.key === stageKey);
+    const pct = Math.round(((si + (qn ? qi / qn : 0)) / STAGES.length) * 100);
+    return `<p class="brand">LinkUp 英語力かんたん診断</p>
+      <div class="steplabel"><span>${si + 1}/${STAGES.length}　${esc(STAGES[si].label)}</span><span>${qn ? `${qi + 1}/${qn}問` : ""}</span></div>
+      <div class="progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><div style="width:${pct}%"></div></div>`;
+  }
+  function show(html) { app.innerHTML = html; window.scrollTo(0, 0); }
+
+  /* ---------- 1. はじめ ---------- */
+  function screenIntro() {
+    const purposes = Object.keys(PURPOSE_LABEL).map((k) => `<button type="button" class="choice" data-purpose="${k}" aria-pressed="${S.purpose === k}">${esc(PURPOSE_LABEL[k])}</button>`).join("");
+    show(`<p class="brand">LinkUp</p>
+      <h1>英語力かんたん診断</h1>
+      <p class="muted">約5分。単語・文法・聞く・話す・会話の5つを、自動で採点します。</p>
+      <div class="card">
+        <ul class="plain small">
+          <li>音声が流れます。音量を上げてください</li>
+          <li>後半はマイクで英語を話します。静かな場所で受けてください</li>
+          <li>わからない問題は、勘で選んでかまいません</li>
+        </ul>
+      </div>
+      <label class="field" for="nm">お名前（LINE のお名前でも大丈夫です）</label>
+      <input type="text" id="nm" autocomplete="name" maxlength="40" value="${esc(S.name)}">
+      <p class="field" style="font-weight:700;margin:20px 0 0">英語を学ぶ目的</p>
+      <div class="choices">${purposes}</div>
+      <button class="btn" id="go" ${S.name && S.purpose ? "" : "disabled"}>はじめる</button>`);
+    const nm = document.getElementById("nm");
+    const go = document.getElementById("go");
+    const sync = () => { S.name = nm.value.trim(); go.disabled = !(S.name && S.purpose); };
+    nm.addEventListener("input", sync);
+    app.querySelectorAll("[data-purpose]").forEach((b) => b.addEventListener("click", () => {
+      S.purpose = b.dataset.purpose;
+      app.querySelectorAll("[data-purpose]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      sync();
+    }));
+    go.addEventListener("click", () => {
+      S.startedAt = new Date();
+      // iPhone では、最初に押した時に音の準備をしておく
+      if ("speechSynthesis" in window) { try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) { /* 何もしない */ } }
+      runChoiceField("vocab", () => runChoiceField("grammar", () => runChoiceField("listening", screenMic)));
+    });
+  }
+
+  /* ---------- 2. 選ぶ問題（単語・文法・聞く） ---------- */
+  function pickItem(field, tier) {
+    const pool = field === "vocab" ? VOCAB[tier] : field === "grammar" ? GRAMMAR[tier] : LISTENING[tier];
+    const used = S.used[field][tier] || (S.used[field][tier] = []);
+    const left = pool.map((_, i) => i).filter((i) => !used.includes(i));
+    const i = left.length ? left[Math.floor(Math.random() * left.length)] : Math.floor(Math.random() * pool.length);
+    used.push(i);
+    if (field === "vocab") {
+      const [ja, en] = pool[i];
+      const others = shuffle(pool.filter((_, j) => j !== i).map((x) => x[1])).slice(0, 3);
+      return { q: `「${ja}」に合う英語は？`, c: [en].concat(others) };
+    }
+    return pool[i];
+  }
+  function runChoiceField(field, next) {
+    let st = adaptStart(field);
+    S.adapt[field] = st;
+    const n = ADAPT[field].n;
+    const ask = () => {
+      const tier = adaptNextTier(st);
+      if (!tier) { S.adapt[field] = st; return next(); }
+      const item = pickItem(field, tier);
+      const order = shuffle(item.c.map((_, i) => i));
+      const qi = st.asked.length;
+      const isL = field === "listening";
+      let plays = 0;
+      const intro = field === "vocab" ? "日本語に合う英語を選んでください。" : field === "grammar" ? "正しいものを選んでください。" : "音声を聞いて、合うものを選んでください（音声は2回まで）。";
+      show(`${header(field, qi, n)}
+        <div class="card">
+          <p class="muted small">${esc(intro)}</p>
+          ${isL ? `<button class="btn ghost" id="play">▶ 音声を聞く</button>` : ""}
+          <p class="prompt-ja" style="font-size:${field === "vocab" ? 22 : 18}px">${esc(item.q)}</p>
+          <div class="choices">${order.map((i) => `<button type="button" class="choice" data-i="${i}" ${isL ? "disabled" : ""}>${esc(item.c[i])}</button>`).join("")}</div>
+        </div>`);
+      if (isL) {
+        const play = document.getElementById("play");
+        play.addEventListener("click", async () => {
+          plays++;
+          play.disabled = true;
+          app.querySelectorAll(".choice").forEach((b) => (b.disabled = false));
+          play.textContent = "再生中…";
+          const ok = await speak(item.clip, tier === "A1" ? 0.85 : tier === "A2" ? 0.9 : 0.95);
+          if (!ok && plays === 1) play.insertAdjacentHTML("afterend", `<p class="note small">音声が流れない場合は、音量・マナーモードを確かめてください。</p>`);
+          play.textContent = plays >= 2 ? "（2回聞きました）" : "▶ もう一度聞く";
+          play.disabled = plays >= 2;
+        });
+      }
+      app.querySelectorAll(".choice").forEach((b) => b.addEventListener("click", () => {
+        if ("speechSynthesis" in window) speechSynthesis.cancel();
+        st = adaptAnswer(st, Number(b.dataset.i) === 0);
+        ask();
+      }));
+    };
+    ask();
+  }
+
+  /* ---------- 3. マイク ---------- */
+  function skipSpeech(reason) {
+    S.micOk = false;
+    S.holdReason = reason;
+    finish();
+  }
+  function screenMic() {
+    if (!GAS_URL) return skipSpeech("文字起こしの設定がまだ無いため、話す・会話は保留にしました。");
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return skipSpeech("この端末・ブラウザではマイクが使えないため、話す・会話は保留にしました。");
+    show(`${header("speaking", 0, 0)}
+      <div class="card">
+        <h2>ここから話す問題です</h2>
+        <p>マイクを使います。次の画面で「許可」を押してください。</p>
+        <p class="muted small">録音した声は、文字にして採点するためだけに使います。</p>
+        <button class="btn" id="mic">マイクを使う</button>
+        <button class="btn quiet" id="nomic">マイクを使わずに結果へ進む</button>
+      </div>`);
+    document.getElementById("mic").addEventListener("click", async () => {
+      try {
+        await Rec.ensureCtx();
+        const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+        s.getTracks().forEach((t) => t.stop());
+        S.micOk = true;
+        runSpeaking(0);
+      } catch (e) {
+        skipSpeech("マイクが使えなかったため、話す・会話は保留にしました。");
+      }
+    });
+    document.getElementById("nomic").addEventListener("click", () => skipSpeech("マイクを使わなかったため、話す・会話は保留にしました。"));
+  }
+
+  /* 録音して、終わったら文字起こしを後ろで始める */
+  async function record(sec, onTick) {
+    await Rec.start();
+    const t0 = Date.now();
+    let stopped = false;
+    const stopBtn = document.getElementById("stop");
+    return new Promise((resolve) => {
+      const end = () => {
+        if (stopped) return;
+        stopped = true;
+        clearInterval(iv);
+        resolve(Rec.stop());
+      };
+      const iv = setInterval(() => {
+        const left = Math.max(0, sec - (Date.now() - t0) / 1000);
+        onTick(left / sec);
+        if (left <= 0) end();
+      }, 100);
+      if (stopBtn) stopBtn.addEventListener("click", () => { if ((Date.now() - t0) > 1200) end(); });
+    });
+  }
+  function recordingCard(title, bodyHtml) {
+    return `<div class="card">
+      <p class="muted small">${esc(title)}</p>
+      ${bodyHtml}
+      <p class="small"><span class="rec-dot"></span>録音中</p>
+      <div class="timer"><div id="bar"></div></div>
+      <button class="btn quiet" id="stop">言い終えた</button>
+    </div>`;
+  }
+
+  /* ---------- 4. 話す（口で英作文） ---------- */
+  function runSpeaking(i) {
+    if (i >= SPEAKING.length) return runConversation(0);
+    const item = SPEAKING[i];
+    show(`${header("speaking", i, SPEAKING.length)}
+      <div class="card">
+        <h2>日本語を英語で言ってください</h2>
+        <p>ボタンを押すと日本語の文が出て、すぐに録音が始まります（${SPEAK_SEC}秒）。思いついたらすぐ話し始めてください。</p>
+        <button class="btn" id="start">文を見て話す</button>
+      </div>`);
+    document.getElementById("start").addEventListener("click", async () => {
+      show(`${header("speaking", i, SPEAKING.length)}${recordingCard("英語で言ってください", `<p class="prompt-ja">${esc(item.ja)}</p>`)}`);
+      const bar = document.getElementById("bar");
+      try {
+        const audio = await record(SPEAK_SEC, (r) => (bar.style.width = `${r * 100}%`));
+        const slot = { ok: null };
+        slot.promise = transcribe(audio, `speak${i + 1}`).then((r) => Object.assign(slot, r));
+        S.rec.speaking[i] = slot;
+      } catch (e) {
+        S.rec.speaking[i] = { ok: false, error: "rec", promise: Promise.resolve() };
+      }
+      runSpeaking(i + 1);
+    });
+  }
+
+  /* ---------- 5. 会話 ---------- */
+  function runConversation(i) {
+    if (i >= CONVERSATION.length) return finish();
+    const q = CONVERSATION[i];
+    show(`${header("conversation", i, CONVERSATION.length)}
+      <div class="card">
+        <h2>英語の質問に、英語で答えてください</h2>
+        <p>ボタンを押すと質問が流れます。質問が終わるとすぐ録音が始まります（${CONV_SEC}秒）。</p>
+        <p class="muted small">聞き取れなかったときは、英語で「Sorry, I don't understand.」と言ってかまいません。</p>
+        <button class="btn" id="start">質問を聞く</button>
+      </div>`);
+    document.getElementById("start").addEventListener("click", async () => {
+      show(`${header("conversation", i, CONVERSATION.length)}<div class="card center"><p class="prompt-ja">🔊</p><p>質問を聞いてください…</p></div>`);
+      await speak(q.say, 0.92);
+      await sleep(150);
+      show(`${header("conversation", i, CONVERSATION.length)}${recordingCard("英語で答えてください", "")}`);
+      const bar = document.getElementById("bar");
+      try {
+        const audio = await record(CONV_SEC, (r) => (bar.style.width = `${r * 100}%`));
+        const slot = { ok: null };
+        slot.promise = transcribe(audio, `conv${i + 1}`).then((r) => Object.assign(slot, r));
+        S.rec.conversation[i] = slot;
+      } catch (e) {
+        S.rec.conversation[i] = { ok: false, error: "rec", promise: Promise.resolve() };
+      }
+      runConversation(i + 1);
+    });
+  }
+
+  /* ---------- 6. 採点と結果 ---------- */
+  async function finish() {
+    show(`<p class="brand">LinkUp 英語力かんたん診断</p><div class="card center"><h2>採点しています…</h2><p class="muted">数秒〜20秒ほどかかります。</p></div>`);
+    const slots = S.rec.speaking.concat(S.rec.conversation).filter(Boolean);
+    await Promise.race([Promise.all(slots.map((s) => s.promise)), sleep(45000)]);
+
+    const levels = {
+      vocab: adaptLevel(S.adapt.vocab),
+      grammar: adaptLevel(S.adapt.grammar),
+      listening: adaptLevel(S.adapt.listening),
+      speaking: null,
+      conversation: null,
+    };
+    let speakScored = [], convScored = [];
+    if (S.micOk) {
+      speakScored = SPEAKING.map((it, i) => scoreSpeakItem(it, S.rec.speaking[i]));
+      convScored = CONVERSATION.map((_, i) => scoreConvItem(i, S.rec.conversation[i]));
+      levels.speaking = speakingLevel(speakScored);
+      levels.conversation = conversationLevel(convScored);
+      if (!levels.speaking || !levels.conversation) S.holdReason = "うまく文字にできなかった問題があるため、" + [!levels.speaking ? "話す" : "", !levels.conversation ? "会話" : ""].filter(Boolean).join("・") + "は保留にしました。";
+    }
+    const sum = summarize(levels, S.purpose);
+    const transcripts = []
+      .concat(SPEAKING.map((_, i) => ({ k: `話す${i + 1}`, r: S.rec.speaking[i] })))
+      .concat(CONVERSATION.map((_, i) => ({ k: `会話${i + 1}`, r: S.rec.conversation[i] })))
+      .filter((x) => x.r)
+      .map((x) => `${x.k}: ${x.r.ok ? (x.r.text || "（声なし）") + (typeof x.r.offsetSec === "number" ? `［${x.r.offsetSec.toFixed(1)}秒］` : "") : "（文字にできず）"}`)
+      .join(" / ");
+    S.result = Object.assign(sum, { speakScored, convScored, transcripts });
+    screenResult();
+    save();
+  }
+
+  function fieldBox(f, lv) {
+    return lv
+      ? `<div class="fbox"><div class="name">${esc(FIELD_LABEL[f])}</div><div class="lv">${esc(lv)}</div></div>`
+      : `<div class="fbox held"><div class="name">${esc(FIELD_LABEL[f])}</div><div class="lv">保留</div></div>`;
+  }
+  function gantt(plan) {
+    const N = plan.totalWeeks;
+    const cols = `grid-template-columns: repeat(${N}, 1fr)`;
+    const rows = plan.rows.map((r) => `<div class="grow">
+        <div class="glabel"><span>${esc(r.label)}</span><span class="sub">${esc(r.sub || "")}</span></div>
+        <div class="gtrack" style="${cols}">${r.segs.map((s) => `<div class="gseg k-${s.kind}${s.projected ? " projected" : ""}" style="grid-column:${s.from} / ${s.to + 1}" title="Week ${s.from}〜${s.to}">${esc(s.text)}</div>`).join("")}</div>
+      </div>`).join("");
+    const tests = `<div class="glabel" style="margin-top:12px"><span>テスト</span></div><div class="gtests" style="${cols}">${plan.testWeeks.map((w) => `<div class="gtest" style="grid-column:${w} / ${w + 1}" title="Week ${w}">●</div>`).join("")}</div>`;
+    const marks = [1].concat(plan.testWeeks).filter((w, i, a) => a.indexOf(w) === i);
+    const axis = `<div class="gaxis" style="${cols}">${marks.map((w) => `<span style="grid-column:${w} / ${w + 1}">${w}</span>`).join("")}</div>`;
+    return `<div class="gantt">${rows}${tests}${axis}<p class="muted small" style="margin-top:4px">数字は週（Week）。斜線は見込みのレベルです（テストで確かめます）。</p></div>`;
+  }
+  function screenResult() {
+    const R = S.result;
+    const p = R.plans[S.planTab];
+    const heldNote = R.held.length
+      ? `<p class="note"><strong>保留：${R.held.map((f) => FIELD_LABEL[f]).join("・")}</strong><br>${esc(S.holdReason || "測れなかった分野は総合から外しています。")}<br>総合と目標は、測れた分野だけで出しています。</p>`
+      : "";
+    show(`<p class="brand">LinkUp 英語力かんたん診断</p>
+      <h1>${esc(S.name)} さんの結果</h1>
+      <div class="card overall">
+        <div class="muted">総合</div>
+        <div class="lv">${esc(R.overall || "—")}</div>
+        <div class="muted small">目的：${esc(PURPOSE_LABEL[S.purpose] || "")}</div>
+      </div>
+      <div class="fields">${FIELDS.map((f) => fieldBox(f, R.levels[f])).join("")}</div>
+      ${heldNote}
+      <p class="muted small" style="margin-top:12px">簡易診断です。入会後に約30分の本テストで測り直します。段は CEFR（Pre-A1・A1・A2・A2+・B1・B1+・B2・B2+・C1）です。</p>
+
+      <div class="card">
+        <h2>どこまで目指せるか</h2>
+        <p class="muted small">1日2時間の学習を続けたときの目安です。</p>
+        <table class="goals">
+          ${[3, 6, 9].map((m) => `<tr><th>${m}か月</th><td><strong>${esc(R.plans[m].goalText)}</strong><br><span class="muted small">${esc(R.plans[m].goalNote)}</span></td></tr>`).join("")}
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>カリキュラムの形</h2>
+        <div class="tabs" role="tablist">${[3, 6, 9].map((m) => `<button class="tab" role="tab" data-m="${m}" aria-selected="${m === S.planTab}">${m}か月</button>`).join("")}</div>
+        <p class="muted small" style="margin:0">${p.months}か月プラン（${p.totalWeeks}週）で目指す目標</p>
+        <p class="goal">${esc(p.goalText)}</p>
+        <ul class="plain small">${p.lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>
+        ${gantt(p)}
+      </div>
+      ${R.transcripts ? `<details><summary>話した内容（確認用）</summary><p class="trans">${esc(R.transcripts)}</p></details>` : ""}
+      <p class="save-status" id="save-status"></p>`);
+    app.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", () => {
+      S.planTab = Number(b.dataset.m);
+      const y = window.scrollY;
+      screenResult();
+      window.scrollTo(0, y);
+      setSaveStatus(S.saveStatus || "");
+    }));
+  }
+  function setSaveStatus(t) {
+    S.saveStatus = t;
+    const el = document.getElementById("save-status");
+    if (el) el.textContent = t;
+  }
+  async function save() {
+    const R = S.result;
+    if (!GAS_URL) return setSaveStatus("（結果の保存は設定されていません。この画面はそのまま使えます）");
+    setSaveStatus("結果を保存しています…");
+    try {
+      const r = await callGas({
+        action: "save",
+        startedAt: S.startedAt ? S.startedAt.toISOString() : "",
+        name: S.name,
+        purpose: PURPOSE_LABEL[S.purpose] || S.purpose,
+        levels: R.levels,
+        overall: R.overall || "",
+        goals: { 3: R.plans[3].goalText, 6: R.plans[6].goalText, 9: R.plans[9].goalText },
+        transcripts: R.transcripts || "",
+      }, 30000);
+      setSaveStatus(r && r.ok ? "結果を保存しました" : "結果の保存だけできませんでした（結果はこの画面で見られます）");
+    } catch (e) {
+      setSaveStatus("結果の保存だけできませんでした（結果はこの画面で見られます）");
+    }
+  }
+
+  screenIntro();
+})();
+</script>
+</body>
+</html>
