@@ -105,7 +105,13 @@ input[type="text"] {
 .choice[disabled] { opacity: .5; cursor: default; }
 .progress { height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 6px 0 4px; }
 .progress > div { height: 100%; background: var(--accent); transition: width .3s; }
-.steplabel { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.steplabel { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: var(--muted); }
+.steplabel .stagename { font-size: 16px; font-weight: 700; color: var(--text); }
+.stages { list-style: none; display: flex; gap: 4px; margin: 0 0 4px; padding: 0; font-size: 12px; color: var(--muted); }
+.stages li { flex: 1; text-align: center; }
+.stages li.done { color: var(--accent); }
+.stages li.done::before { content: "✓ "; }
+.stages li.now { color: var(--text); font-weight: 700; }
 .prompt-ja { font-size: 22px; font-weight: 700; line-height: 1.5; margin: 8px 0; }
 .note { background: var(--warn-soft); color: var(--text); border-radius: 12px; padding: 12px 14px; font-size: 14px; margin: 12px 0; }
 .note strong { color: var(--warn); }
@@ -178,13 +184,14 @@ const LADDER = ["Pre-A1", "A1", "A2", "A2+", "B1", "B1+", "B2", "B2+", "C1"];
 const idx = (l) => LADDER.indexOf(l);
 const FIELDS = ["vocab", "grammar", "listening", "speaking", "conversation"];
 const FIELD_LABEL = { vocab: "単語", grammar: "文法", pron: "発音", listening: "聞く", speaking: "話す", conversation: "会話" };
-const PURPOSE_LABEL = { travel: "旅行", work: "仕事", abroad: "移住・海外生活", workingHoliday: "ワーホリ" };
+const PURPOSE_LABEL = { travel: "旅行", work: "仕事", abroad: "移住・海外生活", workingHoliday: "ワーホリ", other: "その他" };
 /** 目的に合う分野（plan.ts の PURPOSE_FIELDS と同じ。仮。先に来るほど優先） */
 const PURPOSE_FIELDS = {
   travel: ["conversation", "listening"],
   work: ["speaking", "conversation"],
   abroad: ["listening", "conversation"],
   workingHoliday: ["conversation", "listening"],
+  other: ["conversation", "listening"], // その他：日常で一番使う会話・聞くを重点にする（簡易診断だけの決まり）
 };
 
 /* ---------- 問題（選ぶ問題） ---------- */
@@ -671,7 +678,7 @@ if (typeof document !== "undefined") (function () {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   const S = {
-    name: "", purpose: "",
+    name: "", purpose: "", purposeNote: "",
     adapt: {}, used: { vocab: {}, grammar: {}, listening: {} },
     micOk: null,
     rec: { speaking: [], conversation: [] }, // { ok, text, offsetSec, onsetSec, promise }
@@ -812,8 +819,14 @@ if (typeof document !== "undefined") (function () {
     const si = STAGES.findIndex((s) => s.key === stageKey);
     const pct = Math.round(((si + (qn ? qi / qn : 0)) / STAGES.length) * 100);
     return `<p class="brand">LinkUp 英語力かんたん診断</p>
-      <div class="steplabel"><span>${si + 1}/${STAGES.length}　${esc(STAGES[si].label)}</span><span>${qn ? `${qi + 1}/${qn}問` : ""}</span></div>
-      <div class="progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><div style="width:${pct}%"></div></div>`;
+      <div class="steplabel"><span class="stagename">${esc(STAGES[si].label)}パート</span><span>${qn ? `問題 ${qi + 1}/${qn}` : ""}</span></div>
+      <div class="progress" role="progressbar" aria-label="全体の進み具合" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><div style="width:${pct}%"></div></div>
+      <ol class="stages">${STAGES.map((s, i) => `<li class="${i < si ? "done" : i === si ? "now" : ""}">${esc(s.label)}</li>`).join("")}</ol>`;
+  }
+  /** 目的の表示・保存用。その他で記入があれば「その他：〇〇」（保存は20文字まで） */
+  function purposeText() {
+    const label = PURPOSE_LABEL[S.purpose] || S.purpose;
+    return S.purpose === "other" && S.purposeNote ? `${label}：${S.purposeNote}` : label;
   }
   function show(html) { app.innerHTML = html; window.scrollTo(0, 0); }
 
@@ -834,14 +847,21 @@ if (typeof document !== "undefined") (function () {
       <input type="text" id="nm" autocomplete="name" maxlength="40" value="${esc(S.name)}">
       <p class="field" style="font-weight:700;margin:20px 0 0">英語を学ぶ目的</p>
       <div class="choices">${purposes}</div>
+      <div id="otherbox" ${S.purpose === "other" ? "" : "hidden"}>
+        <label class="field" for="pnote" style="font-weight:400">どんな目的か、よければ教えてください（任意）</label>
+        <input type="text" id="pnote" maxlength="16" autocomplete="off" placeholder="例：資格試験、趣味の映画" value="${esc(S.purposeNote)}">
+      </div>
       <button class="btn" id="go" ${S.name && S.purpose ? "" : "disabled"}>はじめる</button>`);
     const nm = document.getElementById("nm");
     const go = document.getElementById("go");
     const sync = () => { S.name = nm.value.trim(); go.disabled = !(S.name && S.purpose); };
     nm.addEventListener("input", sync);
+    const pnote = document.getElementById("pnote");
+    pnote.addEventListener("input", () => { S.purposeNote = pnote.value.trim(); });
     app.querySelectorAll("[data-purpose]").forEach((b) => b.addEventListener("click", () => {
       S.purpose = b.dataset.purpose;
       app.querySelectorAll("[data-purpose]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      document.getElementById("otherbox").hidden = S.purpose !== "other";
       sync();
     }));
     go.addEventListener("click", () => {
@@ -878,11 +898,11 @@ if (typeof document !== "undefined") (function () {
       const qi = st.asked.length;
       const isL = field === "listening";
       let plays = 0;
-      const intro = field === "vocab" ? "日本語に合う英語を選んでください。" : field === "grammar" ? "正しいものを選んでください。" : "音声を聞いて、合うものを選んでください（音声は2回まで）。";
+      const intro = field === "vocab" ? "日本語に合う英語を選んでください。" : field === "grammar" ? "正しいものを選んでください。" : "🎧 英語の音声が流れます。聞いて、合うものを選んでください（2回まで聞けます）。";
       show(`${header(field, qi, n)}
         <div class="card">
           <p class="muted small">${esc(intro)}</p>
-          ${isL ? `<button class="btn ghost" id="play">▶ 音声を聞く</button>` : ""}
+          ${isL ? `<button class="btn ghost" id="play">🎧 音声を聞く</button>` : ""}
           <p class="prompt-ja" style="font-size:${field === "vocab" ? 22 : 18}px">${esc(item.q)}</p>
           <div class="choices">${order.map((i) => `<button type="button" class="choice" data-i="${i}" ${isL ? "disabled" : ""}>${esc(item.c[i])}</button>`).join("")}</div>
         </div>`);
@@ -892,10 +912,10 @@ if (typeof document !== "undefined") (function () {
           plays++;
           play.disabled = true;
           app.querySelectorAll(".choice").forEach((b) => (b.disabled = false));
-          play.textContent = "再生中…";
+          play.textContent = "🔊 再生中…";
           const ok = await speak(item.clip, tier === "A1" ? 0.85 : tier === "A2" ? 0.9 : 0.95);
           if (!ok && plays === 1) play.insertAdjacentHTML("afterend", `<p class="note small">音声が流れない場合は、音量・マナーモードを確かめてください。</p>`);
-          play.textContent = plays >= 2 ? "（2回聞きました）" : "▶ もう一度聞く";
+          play.textContent = plays >= 2 ? "（2回聞きました）" : "🎧 もう一度聞く";
           play.disabled = plays >= 2;
         });
       }
@@ -921,6 +941,10 @@ if (typeof document !== "undefined") (function () {
       <div class="card">
         <h2>ここから話す問題です</h2>
         <p>マイクを使います。次の画面で「許可」を押してください。</p>
+        <ul class="plain small">
+          <li><strong>話す（3問）</strong>：日本語の文を英語で言います。1文で、意味が伝われば大丈夫です</li>
+          <li><strong>会話（2問）</strong>：英語の質問に答えます。<strong>できるだけ詳しく、2〜3文で</strong>話してください。長く・理由も添えて話せるほど、高く測れます</li>
+        </ul>
         <p class="muted small">録音した声は、文字にして採点するためだけに使います。</p>
         <button class="btn" id="mic">マイクを使う</button>
         <button class="btn quiet" id="nomic">マイクを使わずに結果へ進む</button>
@@ -978,6 +1002,7 @@ if (typeof document !== "undefined") (function () {
       <div class="card">
         <h2>日本語を英語で言ってください</h2>
         <p>ボタンを押すと日本語の文が出て、すぐに録音が始まります（${SPEAK_SEC}秒）。思いついたらすぐ話し始めてください。</p>
+        <p class="muted small">答えは1文で十分です。言葉が完全に同じでなくても、意味が伝われば点になります。</p>
         <button class="btn" id="start">文を見て話す</button>
       </div>`);
     document.getElementById("start").addEventListener("click", async () => {
@@ -1003,6 +1028,7 @@ if (typeof document !== "undefined") (function () {
       <div class="card">
         <h2>英語の質問に、英語で答えてください</h2>
         <p>ボタンを押すと質問が流れます。質問が終わるとすぐ録音が始まります（${CONV_SEC}秒）。</p>
+        <p class="note"><strong>できるだけ詳しく答えてください。</strong><br>1語だけより、2〜3文で。理由や例を添えるほど高く測れます（${CONV_SEC}秒まで）。</p>
         <p class="muted small">聞き取れなかったときは、英語で「Sorry, I don't understand.」と言ってかまいません。</p>
         <button class="btn" id="start">質問を聞く</button>
       </div>`);
@@ -1010,7 +1036,7 @@ if (typeof document !== "undefined") (function () {
       show(`${header("conversation", i, CONVERSATION.length)}<div class="card center"><p class="prompt-ja">🔊</p><p>質問を聞いてください…</p></div>`);
       await speak(q.say, 0.92);
       await sleep(150);
-      show(`${header("conversation", i, CONVERSATION.length)}${recordingCard("英語で答えてください", "")}`);
+      show(`${header("conversation", i, CONVERSATION.length)}${recordingCard("英語で答えてください", `<p class="small">できるだけ詳しく。理由や例も添えて（${CONV_SEC}秒まで）</p>`)}`);
       const bar = document.getElementById("bar");
       try {
         const audio = await record(CONV_SEC, (r) => (bar.style.width = `${r * 100}%`));
@@ -1085,7 +1111,7 @@ if (typeof document !== "undefined") (function () {
       <div class="card overall">
         <div class="muted">総合</div>
         <div class="lv">${esc(R.overall || "—")}</div>
-        <div class="muted small">目的：${esc(PURPOSE_LABEL[S.purpose] || "")}</div>
+        <div class="muted small">目的：${esc(purposeText())}</div>
       </div>
       <div class="fields">${FIELDS.map((f) => fieldBox(f, R.levels[f])).join("")}</div>
       ${heldNote}
@@ -1131,7 +1157,7 @@ if (typeof document !== "undefined") (function () {
         action: "save",
         startedAt: S.startedAt ? S.startedAt.toISOString() : "",
         name: S.name,
-        purpose: PURPOSE_LABEL[S.purpose] || S.purpose,
+        purpose: purposeText(),
         levels: R.levels,
         overall: R.overall || "",
         goals: { 3: R.plans[3].goalText, 6: R.plans[6].goalText, 9: R.plans[9].goalText },
